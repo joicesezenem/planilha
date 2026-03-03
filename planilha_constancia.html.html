@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Planilha da Constância — Manual do Afiliado</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4757 100%);
+    font-family: 'DM Sans', sans-serif;
+    padding: 32px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card {
+    background: #fffdf9;
+    border-radius: 28px;
+    padding: 40px 36px;
+    max-width: 860px;
+    width: 100%;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.22);
+  }
+
+  /* HEADER */
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b35, #f7931e);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 18px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 38px);
+    color: #1a1a1a;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  h1 span { color: #ff6b35; }
+
+  .subtitle {
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: #fff0e8;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label { font-size: 13px; font-weight: 600; color: #555; }
+  .progress-count { font-size: 13px; font-weight: 700; color: #ff6b35; }
+
+  .progress-bar-bg {
+    height: 10px;
+    background: #f0ece6;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff6b35, #f7931e);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* STRATEGIES */
+  .strategies { display: flex; flex-direction: column; gap: 16px; }
+
+  .strategy-block {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1.5px solid #f0e8df;
+  }
+
+  .strategy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: #fff8f4;
+    cursor: pointer;
+    user-select: none;
+    gap: 12px;
+  }
+
+  .strategy-block:nth-child(even) .strategy-header { background: #fff; }
+
+  .strategy-name {
+    font-weight: 800;
+    font-size: 15px;
+    color: #1a1a1a;
+  }
+
+  .strategy-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff6b35;
+    background: #fff0e8;
+    padding: 3px 12px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .strategy-body {
+    padding: 16px 20px 20px;
+    background: #fffdf9;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .week-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .week-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #ccc;
+    width: 44px;
+    flex-shrink: 0;
+  }
+
+  .days-wrap { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .day-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 2px solid #ede8e0;
+    background: #f8f5f0;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+    color: #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    font-family: 'DM Sans', sans-serif;
+    position: relative;
+  }
+
+  .day-btn:hover { border-color: #ffb899; transform: scale(1.05); }
+
+  .day-btn.checked {
+    background: linear-gradient(135deg, #ff6b35, #f7931e);
+    border-color: #ff6b35;
+    color: white;
+    font-size: 15px;
+    box-shadow: 0 4px 14px rgba(255,107,53,0.35);
+    transform: scale(1.08);
+  }
+
+  .day-btn.weekend { border-color: #f5e8df; background: #fdf5f0; }
+
+  /* RESET */
+  .reset-btn {
+    margin-top: 8px;
+    background: none;
+    border: 1.5px solid #f0e0d0;
+    color: #ccc;
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 4px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.15s;
+    align-self: flex-end;
+  }
+  .reset-btn:hover { border-color: #ff6b35; color: #ff6b35; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1.5px solid #f0e8df;
+  }
+
+  .footer-sub {
+    font-size: 12px;
+    color: #ccc;
+    margin-bottom: 6px;
+  }
+
+  .footer-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: #ff6b35;
+    font-weight: 700;
+  }
+
+  /* FLAME STREAK */
+  .streak-info {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 24px 16px; }
+    .day-btn { width: 32px; height: 32px; font-size: 9px; }
+    .day-btn.checked { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div style="text-align:center; margin-bottom:28px;">
+    <div class="badge">🎁 Bônus Exclusivo</div>
+    <h1>Planilha da <span>Constância</span></h1>
+    <p class="subtitle">Marque cada dia que você executar. Não quebre a corrente. 🔥</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-label">Progresso geral</span>
+      <span class="progress-count" id="progress-text">0 / 168 dias (0%)</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <div class="streak-info" id="streak-info"></div>
+  </div>
+
+  <div class="strategies" id="strategies"></div>
+
+  <div class="footer">
+    <p class="footer-sub">Manual do Afiliado — Shopee</p>
+    <p class="footer-main">O jogo começa quando você decide não parar. 🚀</p>
+  </div>
+
+</div>
+
+<script>
+const strategies = [
+  "Shopee Vídeos",
+  "Grupos do Facebook",
+  "Threads",
+  "Perfil Dark Instagram",
+  "Perfil Dark TikTok",
+  "Grupo de Ofertas WhatsApp",
+];
+
+const dayLabels = ["S","T","Q","Q","S","S","D"];
+const weeks = 4;
+const STORAGE_KEY = "planilha_constancia_v1";
+
+// Load state
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function toggle(key) {
+  state[key] = !state[key];
+  save();
+  render();
+}
+
+function resetAll() {
+  if (confirm("Tem certeza que quer resetar toda a planilha?")) {
+    state = {};
+    save();
+    render();
+  }
+}
+
+function countChecked(si) {
+  let count = 0;
+  for (let w = 0; w < weeks; w++)
+    for (let d = 0; d < 7; d++)
+      if (state[`${si}-${w}-${d}`]) count++;
+  return count;
+}
+
+function totalChecked() {
+  return strategies.reduce((acc, _, si) => acc + countChecked(si), 0);
+}
+
+function render() {
+  const total = strategies.length * weeks * 7;
+  const checked = totalChecked();
+  const pct = Math.round((checked / total) * 100);
+
+  document.getElementById("progress-text").textContent = `${checked} / ${total} dias (${pct}%)`;
+  document.getElementById("progress-fill").style.width = pct + "%";
+
+  // Streak
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 28; i++) {
+    const dayIndex = 27 - i;
+    const w = Math.floor(dayIndex / 7);
+    const d = dayIndex % 7;
+    const anyChecked = strategies.some((_, si) => state[`${si}-${w}-${d}`]);
+    if (anyChecked) streak++; else break;
+  }
+  const streakEl = document.getElementById("streak-info");
+  streakEl.textContent = streak > 0 ? `🔥 Sequência atual: ${streak} dia${streak > 1 ? "s" : ""} seguido${streak > 1 ? "s" : ""}` : "";
+
+  const container = document.getElementById("strategies");
+  container.innerHTML = "";
+
+  strategies.forEach((name, si) => {
+    const block = document.createElement("div");
+    block.className = "strategy-block";
+
+    const dayCount = countChecked(si);
+
+    // Header
+    const header = document.createElement("div");
+    header.className = "strategy-header";
+    header.innerHTML = `
+      <span class="strategy-name">${name}</span>
+      <span class="strategy-badge">${dayCount} dias ✓</span>
+    `;
+
+    // Body
+    const body = document.createElement("div");
+    body.className = "strategy-body";
+
+    for (let w = 0; w < weeks; w++) {
+      const row = document.createElement("div");
+      row.className = "week-row";
+
+      const lbl = document.createElement("span");
+      lbl.className = "week-label";
+      lbl.textContent = `SEM ${w + 1}`;
+      row.appendChild(lbl);
+
+      const wrap = document.createElement("div");
+      wrap.className = "days-wrap";
+
+      dayLabels.forEach((day, d) => {
+        const key = `${si}-${w}-${d}`;
+        const btn = document.createElement("button");
+        btn.className = "day-btn" + (d >= 5 ? " weekend" : "") + (state[key] ? " checked" : "");
+        btn.textContent = state[key] ? "✓" : day;
+        btn.title = `${name} — Semana ${w+1}, ${["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"][d]}`;
+        btn.addEventListener("click", () => toggle(key));
+        wrap.appendChild(btn);
+      });
+
+      row.appendChild(wrap);
+      body.appendChild(row);
+    }
+
+    // Reset button
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "reset-btn";
+    resetBtn.textContent = "Limpar estratégia";
+    resetBtn.addEventListener("click", () => {
+      for (let w = 0; w < weeks; w++)
+        for (let d = 0; d < 7; d++)
+          delete state[`${si}-${w}-${d}`];
+      save(); render();
+    });
+    body.appendChild(resetBtn);
+
+    block.appendChild(header);
+    block.appendChild(body);
+    container.appendChild(block);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
